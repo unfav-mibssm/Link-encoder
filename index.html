@@ -3,12 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fast Link Formatter</title>
+    <title>Smart Link Encoder</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
         .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
         h2 { color: #0088cc; margin: 0 0 10px 0; }
-        p { color: #666; font-size: 13px; margin-bottom: 20px; }
         
         input { 
             width: 100%; 
@@ -17,14 +16,11 @@
             border-radius: 10px; 
             box-sizing: border-box; 
             font-size: 14px; 
-            margin-bottom: 15px; 
+            margin-bottom: 10px; 
             transition: all 0.3s ease;
         }
-        input:focus { border-color: #0088cc; outline: none; box-shadow: 0 0 8px rgba(0,136,204,0.2); }
+        input:focus { border-color: #0088cc; outline: none; }
         
-        /* Visual feedback when cleared */
-        .cleared { border-color: #28a745 !important; background-color: #f6fff8; }
-
         button { 
             width: 100%; 
             padding: 15px; 
@@ -35,71 +31,70 @@
             font-size: 16px; 
             font-weight: bold; 
             cursor: pointer; 
-            transition: background 0.2s; 
         }
-        button:active { transform: scale(0.98); }
-        
-        #status { 
-            margin-top: 15px; 
-            font-size: 14px; 
-            font-weight: bold; 
-            color: #28a745; 
-            opacity: 0; 
-            transition: opacity 0.3s; 
-        }
+
+        #status { margin-top: 15px; font-size: 14px; font-weight: bold; min-height: 20px; transition: opacity 0.3s; }
+        .msg-success { color: #28a745; }
+        .msg-warn { color: #f39c12; }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>Link Formatter @ambmo</h2>
-    <p>Paste links & Generate formatted message</p>
+    <h2>link Encoder @ambmo</h2>
+    <p style="font-size: 12px; color: #888;">Paste links in any order - I'll fix it!</p>
     
-    <input type="text" id="rawInput" placeholder="Paste /c/ links here..." autocomplete="off">
+    <input type="text" id="rawInput" placeholder="Paste links here..." autocomplete="off">
     
-    <button onclick="processAndReset()">⚡ Format, Copy & Clear</button>
+    <button onclick="processSmart()">⚡ Format, Copy & Clear</button>
 
-    <div id="status">✅ Formatted & Copied!</div>
+    <div id="status"></div>
 </div>
 
 <script>
-    function processAndReset() {
+    function processSmart() {
         const inputEl = document.getElementById('rawInput');
         const statusEl = document.getElementById('status');
         const inputValue = inputEl.value;
 
-        // 1. Extract links using Regex (supports no-space links)
+        // 1. Extract IDs using Regex
         const linkPattern = /https:\/\/t\.me\/c\/[\d]+\/([\d]+)/g;
         const matches = [...inputValue.matchAll(linkPattern)];
 
         if (matches.length < 2) {
-            alert("use cheyyan areelel oomb myra");
+            alert("use cheyyan areelel oomb myra.");
             return;
         }
 
-        // 2. Get the IDs
-        const firstId = matches[0][1];
-        const lastId = matches[matches.length - 1][1];
+        // 2. Convert matches to numbers for sorting
+        let id1 = parseInt(matches[0][1]);
+        let id2 = parseInt(matches[matches.length - 1][1]);
+        let orderFixed = false;
 
-        // 3. Create the Encoded Link
+        // 3. FORCE ASCENDING ORDER
+        if (id1 > id2) {
+            let temp = id1;
+            id1 = id2;
+            id2 = temp;
+            orderFixed = true;
+        }
+
+        // 4. Encode
         const prefix = "FBOL";
-        const encodedData = btoa(`${firstId}=${lastId}`);
-        const linkOnly = `https://t.me/Amfilesharebot?start=${prefix}${encodedData}`;
+        const encodedData = btoa(`${id1}=${id2}`);
+        const finalMessage = `📥 Download Now - https://t.me/Amfilesharebot?start=${prefix}${encodedData}`;
 
-        // 4. Add the Custom Text Prefix
-        const finalMessage = `📥 Download Now - ${linkOnly}`;
-
-        // 5. Copy to Clipboard
+        // 5. Copy & UI Feedback
         navigator.clipboard.writeText(finalMessage).then(() => {
-            // 6. Success Feedback & Clear Input
             inputEl.value = ""; 
-            inputEl.classList.add("cleared");
-            statusEl.style.opacity = "1";
+            
+            if (orderFixed) {
+                statusEl.innerHTML = "<span class='msg-warn'>⚠️ Order Corrected & Copied!</span>";
+            } else {
+                statusEl.innerHTML = "<span class='msg-success'>✅ Formatted & Copied!</span>";
+            }
 
-            setTimeout(() => {
-                inputEl.classList.remove("cleared");
-                statusEl.style.opacity = "0";
-            }, 1200);
+            setTimeout(() => { statusEl.innerHTML = ""; }, 2500);
         });
     }
 </script>
