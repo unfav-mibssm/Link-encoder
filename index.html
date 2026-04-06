@@ -3,66 +3,103 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>No-Space Link Encoder</title>
+    <title>Fast Link Formatter</title>
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
-        h2 { color: #0088cc; margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; margin-bottom: 15px; }
-        input:focus { border-color: #0088cc; outline: none; }
-        button { width: 100%; padding: 15px; background: #0088cc; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
-        button:hover { background: #0077b5; }
-        #output { display: none; margin-top: 20px; padding: 15px; background: #e7f3ff; border: 1px solid #0088cc; border-radius: 6px; word-break: break-all; font-family: monospace; color: #005580; }
-        .copy-status { color: #28a745; font-size: 13px; margin-top: 10px; display: none; }
+        .card { background: white; padding: 30px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        h2 { color: #0088cc; margin: 0 0 10px 0; }
+        p { color: #666; font-size: 13px; margin-bottom: 20px; }
+        
+        input { 
+            width: 100%; 
+            padding: 15px; 
+            border: 2px solid #ddd; 
+            border-radius: 10px; 
+            box-sizing: border-box; 
+            font-size: 14px; 
+            margin-bottom: 15px; 
+            transition: all 0.3s ease;
+        }
+        input:focus { border-color: #0088cc; outline: none; box-shadow: 0 0 8px rgba(0,136,204,0.2); }
+        
+        /* Visual feedback when cleared */
+        .cleared { border-color: #28a745 !important; background-color: #f6fff8; }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            background: #0088cc; 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            font-size: 16px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: background 0.2s; 
+        }
+        button:active { transform: scale(0.98); }
+        
+        #status { 
+            margin-top: 15px; 
+            font-size: 14px; 
+            font-weight: bold; 
+            color: #28a745; 
+            opacity: 0; 
+            transition: opacity 0.3s; 
+        }
     </style>
 </head>
 <body>
 
 <div class="card">
-    <h2>Link Encoder @ambmo</h2>
-    <p style="font-size: 13px; color: #666;">Paste or type your links (no space needed):</p>
+    <h2>Link Formatter @ambmo</h2>
+    <p>Paste links & Generate formatted message</p>
     
-    <input type="text" id="rawInput" placeholder="https://t.me/c/.../1https://t.me/c/.../2">
+    <input type="text" id="rawInput" placeholder="Paste /c/ links here..." autocomplete="off">
     
-    <button onclick="processLinks()">⚡ Generate & Copy</button>
+    <button onclick="processAndReset()">⚡ Format, Copy & Clear</button>
 
-    <div id="output"></div>
-    <div id="copyStatus" class="copy-status">✅ Link copied to clipboard!</div>
+    <div id="status">✅ Formatted & Copied!</div>
 </div>
 
 <script>
-    function processLinks() {
-        const input = document.getElementById('rawInput').value;
-        const outputBox = document.getElementById('output');
-        const status = document.getElementById('copyStatus');
+    function processAndReset() {
+        const inputEl = document.getElementById('rawInput');
+        const statusEl = document.getElementById('status');
+        const inputValue = inputEl.value;
 
-        // This Regex finds all links starting with https://t.me/c/
-        // even if there is no space between them
-        const linkPattern = /https:\/\/t\.me\/c\/[\d]+\/[\d]+/g;
-        const foundLinks = input.match(linkPattern);
+        // 1. Extract links using Regex (supports no-space links)
+        const linkPattern = /https:\/\/t\.me\/c\/[\d]+\/([\d]+)/g;
+        const matches = [...inputValue.matchAll(linkPattern)];
 
-        if (!foundLinks || foundLinks.length < 2) {
-            alert("Please provide at least two valid /c/ links.");
+        if (matches.length < 2) {
+            alert("use cheyyan areelel oomb myra");
             return;
         }
 
-        // Get the last number (Message ID) from the first and last links found
-        const firstId = foundLinks[0].split('/').pop();
-        const lastId = foundLinks[foundLinks.length - 1].split('/').pop();
+        // 2. Get the IDs
+        const firstId = matches[0][1];
+        const lastId = matches[matches.length - 1][1];
 
-        // Encoding logic
+        // 3. Create the Encoded Link
         const prefix = "FBOL";
         const encodedData = btoa(`${firstId}=${lastId}`);
-        const finalLink = `https://t.me/Amfilesharebot?start=${prefix}${encodedData}`;
+        const linkOnly = `https://t.me/Amfilesharebot?start=${prefix}${encodedData}`;
 
-        // Show the result
-        outputBox.innerText = finalLink;
-        outputBox.style.display = "block";
+        // 4. Add the Custom Text Prefix
+        const finalMessage = `📥 Download Now - ${linkOnly}`;
 
-        // Auto-copy to clipboard
-        navigator.clipboard.writeText(finalLink).then(() => {
-            status.style.display = "block";
-            setTimeout(() => { status.style.display = "none"; }, 3000);
+        // 5. Copy to Clipboard
+        navigator.clipboard.writeText(finalMessage).then(() => {
+            // 6. Success Feedback & Clear Input
+            inputEl.value = ""; 
+            inputEl.classList.add("cleared");
+            statusEl.style.opacity = "1";
+
+            setTimeout(() => {
+                inputEl.classList.remove("cleared");
+                statusEl.style.opacity = "0";
+            }, 1200);
         });
     }
 </script>
