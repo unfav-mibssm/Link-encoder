@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>No-Space Link Encoder</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); width: 100%; max-width: 450px; text-align: center; }
+        h2 { color: #0088cc; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 14px; margin-bottom: 15px; }
+        input:focus { border-color: #0088cc; outline: none; }
+        button { width: 100%; padding: 15px; background: #0088cc; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #0077b5; }
+        #output { display: none; margin-top: 20px; padding: 15px; background: #e7f3ff; border: 1px solid #0088cc; border-radius: 6px; word-break: break-all; font-family: monospace; color: #005580; }
+        .copy-status { color: #28a745; font-size: 13px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Link Encoder @ambmo</h2>
+    <p style="font-size: 13px; color: #666;">Paste or type your links (no space needed):</p>
+    
+    <input type="text" id="rawInput" placeholder="https://t.me/c/.../1https://t.me/c/.../2">
+    
+    <button onclick="processLinks()">⚡ Generate & Copy</button>
+
+    <div id="output"></div>
+    <div id="copyStatus" class="copy-status">✅ Link copied to clipboard!</div>
+</div>
+
+<script>
+    function processLinks() {
+        const input = document.getElementById('rawInput').value;
+        const outputBox = document.getElementById('output');
+        const status = document.getElementById('copyStatus');
+
+        // This Regex finds all links starting with https://t.me/c/
+        // even if there is no space between them
+        const linkPattern = /https:\/\/t\.me\/c\/[\d]+\/[\d]+/g;
+        const foundLinks = input.match(linkPattern);
+
+        if (!foundLinks || foundLinks.length < 2) {
+            alert("Please provide at least two valid /c/ links.");
+            return;
+        }
+
+        // Get the last number (Message ID) from the first and last links found
+        const firstId = foundLinks[0].split('/').pop();
+        const lastId = foundLinks[foundLinks.length - 1].split('/').pop();
+
+        // Encoding logic
+        const prefix = "FBOL";
+        const encodedData = btoa(`${firstId}=${lastId}`);
+        const finalLink = `https://t.me/Amfilesharebot?start=${prefix}${encodedData}`;
+
+        // Show the result
+        outputBox.innerText = finalLink;
+        outputBox.style.display = "block";
+
+        // Auto-copy to clipboard
+        navigator.clipboard.writeText(finalLink).then(() => {
+            status.style.display = "block";
+            setTimeout(() => { status.style.display = "none"; }, 3000);
+        });
+    }
+</script>
+
+</body>
+</html>
