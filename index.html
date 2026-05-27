@@ -154,7 +154,7 @@
         // Encode
         const prefix = "FBOL";
         const encoded = btoa(`${id1}=${id2}`);
-        const finalMessage = `📥 Download Now - https://t.me/Amfilesharebot?start=${prefix}${encoded}`;
+        const finalMessage = `https://t.me/Amfilesharebot?start=${prefix}${encoded}`;
 
         // Final Step
         navigator.clipboard.writeText(finalMessage).then(() => {
