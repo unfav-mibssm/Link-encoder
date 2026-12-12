@@ -1,10 +1,10 @@
-</html>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pro Link Encoder</title>
+
     <style>
         :root {
             --tg-blue: #0088cc;
@@ -13,51 +13,78 @@
             --warn-orange: #e67e22;
         }
 
-        body { font-family: 'Segoe UI', Roboto, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
-        
-        .card { 
-            background: white; 
-            padding: 30px; 
-            border-radius: 20px; 
-            box-shadow: 0 15px 35px rgba(0,0,0,0.1); 
-            width: 100%; 
-            max-width: 400px; 
-            text-align: center;
-            position: relative;
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
         }
 
-        h2 { color: var(--tg-blue); margin: 0 0 15px 0; font-weight: 700; }
-        
-        input { 
-            width: 100%; 
-            padding: 16px; 
-            border: 2px solid #eee; 
-            border-radius: 12px; 
-            box-sizing: border-box; 
-            font-size: 15px; 
-            margin-bottom: 20px; 
-            outline: none; 
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            color: var(--tg-blue);
+            margin: 0 0 20px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #eee;
+            border-radius: 12px;
+            box-sizing: border-box;
+            font-size: 15px;
+            margin-bottom: 15px;
+            outline: none;
             transition: all 0.3s ease;
         }
 
-        input:focus { border-color: var(--tg-blue); background: #f9f9f9; }
-
-        button { 
-            width: 100%; 
-            padding: 16px; 
-            background: var(--tg-blue); 
-            color: white; 
-            border: none; 
-            border-radius: 12px; 
-            font-size: 16px; 
-            font-weight: bold; 
-            cursor: pointer; 
-            transition: transform 0.1s, background 0.2s; 
+        input:focus {
+            border-color: var(--tg-blue);
+            background: #f9f9f9;
         }
 
-        button:active { transform: scale(0.97); }
+        .username-label {
+            display: block;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 7px;
+        }
 
-        /* --- Custom Alert Styles --- */
+        button {
+            width: 100%;
+            padding: 16px;
+            background: var(--tg-blue);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
         #alert-container {
             position: fixed;
             top: 20px;
@@ -78,11 +105,15 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            animation: slideDown 0.4s ease forwards, fadeOut 0.4s ease 3s forwards;
+            animation: slideDown 0.4s ease forwards,
+                       fadeOut 0.4s ease 3s forwards;
         }
 
         .alert-success { background: var(--success-green); }
-        .alert-error { background: var(--error-red); animation: shake 0.4s ease-in-out; }
+        .alert-error {
+            background: var(--error-red);
+            animation: shake 0.4s ease-in-out;
+        }
         .alert-warn { background: var(--warn-orange); }
 
         @keyframes slideDown {
@@ -102,65 +133,120 @@
         }
     </style>
 </head>
+
 <body>
 
 <div id="alert-container"></div>
 
 <div class="card">
     <h2>Link Encoder @ambmo</h2>
-    <input type="text" id="rawInput" placeholder="Paste exactly 2 links..." autocomplete="off">
+
+    <label class="username-label" for="botUsername">
+        Telegram Bot Username
+    </label>
+
+    <input
+        type="text"
+        id="botUsername"
+        placeholder="Enter bot username"
+        autocomplete="off"
+        spellcheck="false"
+    >
+
+    <input
+        type="text"
+        id="rawInput"
+        placeholder="Paste exactly 2 links..."
+        autocomplete="off"
+    >
+
     <button onclick="process()">⚡ Generate & Copy</button>
 </div>
 
 <script>
+    const botInput = document.getElementById('botUsername');
+    const rawInput = document.getElementById('rawInput');
+
+    // Load saved username
+    botInput.value = localStorage.getItem('encoder_bot_username')
+        || 'Amfilesharebot';
+
+    // Automatically save username
+    botInput.addEventListener('input', () => {
+        localStorage.setItem(
+            'encoder_bot_username',
+            botInput.value.trim().replace(/^@/, '')
+        );
+    });
+
     function showAlert(message, type) {
         const container = document.getElementById('alert-container');
         const alert = document.createElement('div');
+
         alert.className = `alert alert-${type}`;
         alert.innerText = message;
-        
+
         container.appendChild(alert);
 
-        // Remove the alert from DOM after it fades out
-        setTimeout(() => { alert.remove(); }, 3500);
+        setTimeout(() => {
+            alert.remove();
+        }, 3500);
     }
 
     function process() {
-        const inputEl = document.getElementById('rawInput');
-        const val = inputEl.value;
-        const linkPattern = /https:\/\/t\.me\/c\/[\d]+\/([\d]+)/g;
+        const val = rawInput.value;
+
+        const username = botInput.value.trim().replace(/^@/, '');
+
+        if (!/^[a-zA-Z0-9_]{5,32}$/.test(username)) {
+            showAlert('❌ Enter a valid bot username!', 'error');
+            return;
+        }
+
+        const linkPattern =
+            /https:\/\/t\.me\/c\/[\d]+\/([\d]+)/g;
+
         const matches = [...val.matchAll(linkPattern)];
 
-        // Strict Check: Exactly 2 links
         if (matches.length !== 2) {
-            showAlert(`❌ Need exactly 2 links! Found: ${matches.length}`, "error");
+            showAlert(
+                `❌ Need exactly 2 links! Found: ${matches.length}`,
+                'error'
+            );
             return;
         }
 
         let id1 = parseInt(matches[0][1]);
         let id2 = parseInt(matches[1][1]);
 
-        // Fix order
         if (id1 > id2) {
             [id1, id2] = [id2, id1];
-            showAlert("⚠️ Order corrected to Ascending", "warn");
+            showAlert('⚠️ Order corrected to Ascending', 'warn');
         }
 
         const count = (id2 - id1) + 1;
+
         if (count > 10) {
-            showAlert(`🚨 Warning: ${count} messages selected!`, "warn");
+            showAlert(
+                `🚨 Warning: ${count} messages selected!`,
+                'warn'
+            );
         }
 
-        // Encode
-        const prefix = "FBOL";
+        const prefix = 'FBOL';
         const encoded = btoa(`${id1}=${id2}`);
-        const finalMessage = `https://t.me/Amfilesharebot?start=${prefix}${encoded}`;
 
-        // Final Step
-        navigator.clipboard.writeText(finalMessage).then(() => {
-            inputEl.value = "";
-            showAlert("✅ Copied to Clipboard!", "success");
-        });
+        const finalMessage =
+            `https://t.me/${username}?start=${prefix}${encoded}`;
+
+        navigator.clipboard.writeText(finalMessage)
+            .then(() => {
+                rawInput.value = '';
+                showAlert('✅ Copied to Clipboard!', 'success');
+            })
+            .catch(() => {
+                showAlert('❌ Clipboard access failed!', 'error');
+            });
     }
 </script>
 
